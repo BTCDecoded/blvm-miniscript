@@ -19,7 +19,7 @@ path = "src/main.rs"
 # blvm-node for module system integration
 # `sled` is required for module KV (`open_module_db`). crates.io blvm-sdk 0.1.5 `node` feature
 # does not pull `blvm-node/sled`; declare it here so published module binaries work.
-blvm-node = { version = ">=0.1, <1", features = ["sled"] }
+blvm-node = { version = "0.1", features = ["sled"] }
 
 # Async runtime
 tokio = { version = "1.48", features = ["full"] }
@@ -53,9 +53,9 @@ hex = "=0.4.3"
 regex = "1.10"
 
 # blvm-sdk for ModuleBootstrap + run_module! macro
-blvm-sdk = { version = ">=0.1, <1", default-features = false, features = ["node"] }
+blvm-sdk = { version = "0.1", default-features = false, features = ["node"] }
 # blvm-sdk-macros for #[rpc_methods] and #[command]
-blvm-sdk-macros = { version = ">=0.1, <1" }
+blvm-sdk-macros = { version = "0.1" }
 
 # Async trait support
 async-trait = "0.1"
