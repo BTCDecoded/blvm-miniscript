@@ -41,7 +41,7 @@ impl MiniscriptModule {
         params: &serde_json::Value,
         _db: &Arc<dyn blvm_node::storage::database::Database>,
     ) -> Result<serde_json::Value, ModuleError> {
-        Ok(rpc::get_descriptor_info(params))
+        rpc::get_descriptor_info(params).map_err(ModuleError::Other)
     }
 
     #[rpc_method(name = "analyzepsbt")]
@@ -50,7 +50,7 @@ impl MiniscriptModule {
         params: &serde_json::Value,
         _db: &Arc<dyn blvm_node::storage::database::Database>,
     ) -> Result<serde_json::Value, ModuleError> {
-        Ok(rpc::analyze_psbt(params))
+        rpc::analyze_psbt(params).map_err(ModuleError::Other)
     }
 }
 
@@ -96,16 +96,13 @@ async fn main() -> Result<()> {
         async move {
             // Register core RPC overrides so the node routes these method names to us.
             for method in &["getdescriptorinfo", "analyzepsbt"] {
-                match node_api
+                node_api
                     .register_core_rpc_override(
                         method.to_string(),
                         format!("Miniscript implementation of {method}"),
                     )
-                    .await
-                {
-                    Ok(()) => info!("Registered core RPC override: {}", method),
-                    Err(e) => warn!("Failed to register core RPC override '{}': {}", method, e),
-                }
+                    .await?;
+                info!("Registered core RPC override: {}", method);
             }
 
             let module = MiniscriptModule;
