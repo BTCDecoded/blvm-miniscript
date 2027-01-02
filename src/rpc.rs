@@ -198,7 +198,9 @@ pub fn get_descriptor_info(params: &Value) -> Result<Value, String> {
         .at_derivation_index(0)
         .map_err(|error| error.to_string())?;
     let script_bytes: Vec<u8> = concrete.script_pubkey().into();
-    let canonical = format!("{}#{checksum}", descriptor_body(&descriptor.to_string()));
+    // rust-miniscript `Display` is already canonical and includes its own checksum.
+    // Core returns that string in `descriptor` and the input checksum separately.
+    let canonical = descriptor.to_string();
 
     Ok(json!({
         "descriptor": canonical,
@@ -331,6 +333,23 @@ mod tests {
             1
         );
         assert!(result.get("error").is_none());
+    }
+
+    #[test]
+    fn get_descriptor_info_returns_canonical_checksum_for_hardened_h() {
+        let input = "wpkh([d34db33f/84h/0h/0h]0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798)";
+        let result = get_descriptor_info(&json!([input])).expect("84h");
+        let descriptor = result["descriptor"].as_str().unwrap();
+        assert!(
+            Descriptor::<DescriptorPublicKey>::from_str(descriptor).is_ok(),
+            "canonical descriptor must reparse: {descriptor}"
+        );
+        assert_eq!(result["checksum"], "5fp02c75");
+        assert!(
+            descriptor.ends_with("#n9g43y4k"),
+            "canonical checksum must match Display, got {descriptor}"
+        );
+        assert_eq!(descriptor.matches('#').count(), 1);
     }
 
     #[test]
